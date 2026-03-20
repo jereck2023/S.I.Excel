@@ -1,0 +1,135 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = SistemaExcelInstitucional
+build_property.RootNamespace = SistemaExcelInstitucional
+build_property.ProjectDir = C:\Users\jerec\source\repos\SistemaExcelInstitucional\SistemaExcelInstitucional\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\jerec\source\repos\SistemaExcelInstitucional\SistemaExcelInstitucional
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Archivos/Archivos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cQXJjaGl2b3NcQXJjaGl2b3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Archivos/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cQXJjaGl2b3NcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Areas/CrearArea.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cQXJlYXNcQ3JlYXJBcmVhLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Areas/EditarArea.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cQXJlYXNcRWRpdGFyQXJlYS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Areas/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cQXJlYXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Usuarios/CrearUsuario.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cVXN1YXJpb3NcQ3JlYXJVc3VhcmlvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Usuarios/EditarUsuario.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cVXN1YXJpb3NcRWRpdGFyVXN1YXJpby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Admin/Usuarios/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWRtaW5cVXN1YXJpb3NcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/AccesoDenegado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcQWNjZXNvRGVuZWdhZG8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/Bloqueado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcQmxvcXVlYWRvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/DescargarExcel.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcRGVzY2FyZ2FyRXhjZWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/EditarExcel.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcRWRpdGFyRXhjZWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/GestionarPermisos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcR2VzdGlvbmFyUGVybWlzb3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/HistorialCambios.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcSGlzdG9yaWFsQ2FtYmlvcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/ListaExcels.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcTGlzdGFFeGNlbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/SubirExcel.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcU3ViaXJFeGNlbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Datos/VerExcel.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGF0b3NcVmVyRXhjZWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRXJyb3IuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Login/CambiarPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9naW5cQ2FtYmlhclBhc3N3b3JkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Login/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9naW5cTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Login/Logout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9naW5cTG9nb3V0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJpdmFjeS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jerec/source/repos/SistemaExcelInstitucional/SistemaExcelInstitucional/Pages/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-4wgh2bkrpr

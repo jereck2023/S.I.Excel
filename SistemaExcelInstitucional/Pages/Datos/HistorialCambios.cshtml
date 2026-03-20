@@ -1,0 +1,74 @@
+﻿@page "{archivoId:int}"
+@model SistemaExcelInstitucional.Pages.Datos.HistorialCambiosModel
+
+<div class="container mt-4">
+    <h2 class="mb-3">Historial de cambios</h2>
+
+    @if (Model.EsAdmin)
+    {
+        <a asp-page="/Admin/Archivos/Index"
+           class="btn btn-outline-secondary mb-3">
+            Volver a Archivos
+        </a>
+    }
+    else
+    {
+        <a asp-page="/Datos/VerExcel"
+           asp-route-archivoId="@Model.ArchivoID"
+           class="btn btn-outline-secondary mb-3">
+            Volver al Excel
+        </a>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Fila</th>
+                            <th>Campo</th>
+                            <th>Valor anterior</th>
+                            <th>Valor nuevo</th>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cambio in Model.Cambios)
+                        {
+                            <tr>
+                                <td>@cambio.Usuario</td>
+                                <td>
+                                    @if (cambio.Fila == -1)
+                                    {
+                                        <span style="color:gray">Fila eliminada</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Fila @cambio.Fila</span>
+                                    }
+                                </td>
+                                <td>@cambio.CampoModificado</td>
+                                <td style="color:red;font-weight:600">@cambio.ValorAnterior</td>
+                                <td style="color:green;font-weight:600">@cambio.ValorNuevo</td>
+                                <td>@cambio.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <form method="post" asp-page-handler="Restaurar">
+                                        <input type="hidden" name="cambioId" value="@cambio.CambioID" />
+                                        <button type="submit"
+                                                class="btn btn-warning btn-sm"
+                                                onclick="return confirm('¿Seguro que quieres restaurar este valor?');">
+                                            Restaurar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,173 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Admin.Usuarios.IndexModel
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Gestión de Usuarios</h2>
+
+        <div>
+            <a asp-page="/Admin/Usuarios/CrearUsuario" class="btn btn-success">
+                Crear Usuario
+            </a>
+
+            <a asp-page="/Admin/Index" class="btn btn-outline-secondary">
+                Volver
+            </a>
+        </div>
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="get" class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label">Buscar</label>
+                    <input type="text"
+                           name="Buscar"
+                           value="@Model.Buscar"
+                           class="form-control"
+                           placeholder="Usuario o login">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Área</label>
+                    <select name="AreaFiltro" class="form-select">
+                        <option value="">Todas las áreas</option>
+
+                        @foreach (var area in Model.Areas)
+                        {
+                            <option value="@area.Value"
+                                    selected="@(Model.AreaFiltro?.ToString() == area.Value)">
+                                @area.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Filtrar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Login</th>
+                            <th>Área</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th style="width:120px">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var usuario in Model.Usuarios)
+                        {
+                            <tr>
+                                <td>@usuario.UsuarioID</td>
+                                <td>@usuario.UsuarioNombre</td>
+                                <td>@usuario.UsuarioLogin</td>
+                                <td>@usuario.AreaNombre</td>
+
+                                <td>
+                                    @if (usuario.Rol == "Admin")
+                                    {
+                                        <span class="badge bg-danger">Admin</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary">Usuario</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (usuario.Activo)
+                                    {
+                                        <span class="badge bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <a asp-page="/Admin/Usuarios/EditarUsuario"
+                                           asp-route-id="@usuario.UsuarioID"
+                                           class="btn btn-sm btn-warning">
+                                            Editar
+                                        </a>
+
+                                        <form method="post"
+                                              asp-page-handler="ResetPassword"
+                                              asp-route-id="@usuario.UsuarioID"
+                                              style="display:inline">
+
+                                            <button type="submit"
+                                                    class="btn btn-warning btn-sm"
+                                                    onclick="return confirm('¿Restablecer contraseña a valor institucional?');">
+                                                Resetear
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+
+    let timer;
+
+    const buscador = document.querySelector("input[name='Buscar']");
+    const area = document.querySelector("select[name='AreaFiltro']");
+
+    buscador.addEventListener("keyup", function () {
+
+        clearTimeout(timer);
+
+        timer = setTimeout(() => {
+            this.form.submit();
+        }, 500);
+
+    });
+
+    area.addEventListener("change", function () {
+        this.form.submit();
+    });
+
+</script>

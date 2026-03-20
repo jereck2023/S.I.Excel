@@ -1,0 +1,172 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Datos.ListaExcelsModel
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Archivos Excel</h2>
+
+        <div>
+            <a asp-page="/Datos/SubirExcel" class="btn btn-success">
+                Subir Excel
+            </a>
+
+            @if (HttpContext.Session.GetString("Rol") == "Admin")
+            {
+                <a asp-page="/Index" class="btn btn-outline-secondary">
+                    Volver
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- ARCHIVOS PROPIOS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">
+            Archivos de mi área
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Usuario</th>
+                            <th>Última modificación</th>
+                            <th>En edición por</th>
+                            <th style="width:200px">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var archivo in Model.ArchivosPropios)
+                        {
+                            <tr>
+                                <td>@archivo.NombreArchivo</td>
+
+                                <td>@archivo.NombreUsuario</td>
+
+                                <td>@archivo.FechaSubida.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td id="estado-@archivo.ArchivoID">
+                                    @if (archivo.UsuarioEditando != null)
+                                    {
+                                        <span class="text-danger fw-bold">
+                                            @archivo.UsuarioEditando
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Disponible</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-page="/Datos/VerExcel"
+                                       asp-route-archivoId="@archivo.ArchivoID"
+                                       class="btn btn-primary btn-sm">
+                                        Ver
+                                    </a>
+
+                                    <a asp-page="/Datos/GestionarPermisos"
+                                       asp-route-archivoId="@archivo.ArchivoID"
+                                       class="btn btn-warning btn-sm">
+                                        Permisos
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ARCHIVOS COMPARTIDOS -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">
+            Archivos compartidos
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Área</th>
+                            <th>Usuario</th>
+                            <th>Última modificación</th>
+                            <th>En edición por</th>
+                            <th style="width:200px">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var archivo in Model.ArchivosCompartidos)
+                        {
+                            <tr>
+                                <td>@archivo.NombreArchivo</td>
+
+                                <td>@archivo.NombreArea</td>
+
+                                <td>@archivo.NombreUsuario</td>
+
+                                <td>@archivo.FechaSubida.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td id="estado-@archivo.ArchivoID">
+                                    @if (archivo.UsuarioEditando != null)
+                                    {
+                                        <span class="text-danger fw-bold">
+                                            @archivo.UsuarioEditando
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Disponible</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-page="/Datos/VerExcel"
+                                       asp-route-archivoId="@archivo.ArchivoID"
+                                       class="btn btn-primary btn-sm">
+                                        Ver
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <script>
+            setInterval(async () => {
+
+                try {
+                    const res = await fetch('/Datos/ListaExcels?handler=EstadoEdicion');
+                    const data = await res.json();
+
+                    data.forEach(a => {
+
+                        const td = document.getElementById("estado-" + a.archivoID);
+
+                        if (!td) return;
+
+                        if (a.usuarioEditando) {
+                            td.innerHTML = `<span class="text-danger fw-bold">${a.usuarioEditando}</span>`;
+                        } else {
+                            td.innerHTML = `<span class="text-muted">Disponible</span>`;
+                        }
+
+                    });
+
+                } catch (error) {
+                    console.error("Error actualizando estado:", error);
+                }
+
+            }, 3000); // cada 3 segundos
+        </script>
+    </div>

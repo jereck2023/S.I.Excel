@@ -1,0 +1,55 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Admin.ArchivosModel
+
+<h2>Archivos del Sistema</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Archivo</th>
+            <th>Área</th>
+            <th>Subido por</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var archivo in Model.Archivos)
+        {
+            <tr>
+                <td>@archivo.NombreArchivo</td>
+                <td>@archivo.AreaNombre</td>
+                <td>@archivo.UsuarioNombre</td>
+                <td>@archivo.FechaSubida.ToString("dd/MM/yyyy HH:mm")</td>
+
+                <td>
+
+                    <a asp-page="/Datos/DescargarExcel"
+                       asp-route-id="@archivo.ArchivoID"
+                       class="btn btn-primary btn-sm">
+                        Descargar
+                    </a>
+
+                    <form method="post"
+                          asp-page-handler="Eliminar"
+                          asp-route-id="@archivo.ArchivoID"
+                          style="display:inline">
+
+                        <button type="submit"
+                                class="btn btn-danger btn-sm"
+                                onclick="return confirm('¿Eliminar este archivo?')">
+                            Eliminar
+                        </button>
+
+                    </form>
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-page="/Admin/Index" class="btn btn-secondary">
+    Volver al Panel
+</a>

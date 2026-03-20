@@ -1,0 +1,22 @@
+﻿@page "{archivoId:int}"
+@model SistemaExcelInstitucional.Pages.Datos.BloqueadoModel
+
+<h2>Archivo en edición</h2>
+
+<div class="alert alert-warning">
+    <p>
+        El archivo <strong>@Model.NombreArchivo</strong> está siendo editado actualmente.
+    </p>
+
+    <p>
+        Usuario: <strong>@Model.UsuarioEditando</strong>
+    </p>
+
+    <p>
+        Desde: <strong>@Model.FechaEdicion?.ToString("dd/MM/yyyy HH:mm")</strong>
+    </p>
+</div>
+
+<a asp-page="/Datos/VerExcel" asp-route-archivoId="@RouteData.Values["archivoId"]" class="btn btn-primary">
+    Volver
+</a>

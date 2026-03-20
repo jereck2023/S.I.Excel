@@ -1,0 +1,379 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Datos.EditarExcelModel
+
+<h2>Editar Excel</h2>
+
+<form method="post" asp-page-handler="Cancelar">
+    <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
+    <button type="submit" class="btn btn-secondary">Cancelar</button>
+</form>
+
+<form method="post">
+
+    <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
+    <input type="hidden" name="pagina" value="@Model.PaginaActual" />
+
+    <table class="table" style="width:100%;">
+
+        <colgroup>
+            @for (int i = 0; i < Model.Encabezados.Count; i++)
+            {
+                <col style="width:120px;" />
+            }
+            <col style="width:120px;" />
+        </colgroup>
+
+        <thead>
+            <tr>
+
+                @for (int i = 0; i < Model.Encabezados.Count; i++)
+                {
+                    <th>
+                        <div style="display:flex; gap:5px; align-items:center;">
+
+                            <input type="text"
+                                   name="Encabezados[@i]"
+                                   value="@Model.Encabezados[i]"
+                                   class="form-control form-control-sm" />
+
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="eliminarColumna(@i)">
+                                ✖
+                            </button>
+
+                        </div>
+                    </th>
+                }
+
+                <th style="width:120px; text-align:center;">Acción</th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @for (int i = 0; i < Model.Filas.Count; i++)
+            {
+                <tr>
+
+                    <input type="hidden" name="FilasID[@i]" value="@Model.FilasID[i]" />
+
+                    @for (int j = 0; j < Model.Filas[i].Count; j++)
+                    {
+                        <td style="overflow:hidden; vertical-align:top;">
+                            <textarea name="Filas[@i][@j]"
+                              class="form-control form-control-sm"
+                              rows="1"
+                              oninput="autoResize(this)"
+                              onkeyup="autoResize(this)"
+                              onfocus="autoResize(this)"
+                              style="resize:none; overflow:hidden;">@Model.Filas[i][j]?.Trim()</textarea>
+                        </td>
+                    }
+
+                    <td style="width:120px; white-space:nowrap; overflow:hidden;">
+
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                onclick="eliminarFila(this)">
+                            Eliminar
+                        </button>
+
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+
+    <div class="mt-3">
+
+        @if (Model.PaginaActual > 1)
+        {
+            <a class="btn btn-secondary"
+               href="?archivoId=@Model.ArchivoID&pagina=@(Model.PaginaActual - 1)">
+                ← Anterior
+            </a>
+        }
+
+        <span style="margin:10px;">
+            Página @Model.PaginaActual de @Model.TotalPaginas
+        </span>
+
+        @if (Model.PaginaActual < Model.TotalPaginas)
+        {
+            <a class="btn btn-secondary"
+               href="?archivoId=@Model.ArchivoID&pagina=@(Model.PaginaActual + 1)">
+                Siguiente →
+            </a>
+        }
+
+    </div>
+
+
+    <div style="margin-top:20px">
+
+        <button type="button" class="btn btn-primary" onclick="agregarFila()">
+            + Agregar fila
+        </button>
+
+        <button type="button" class="btn btn-secondary" onclick="agregarColumna()">
+            + Agregar columna
+        </button>
+
+        <button type="submit" class="btn btn-success" onclick="cambiosSinGuardar=false">
+            Guardar Cambios
+        </button>
+
+    </div>
+
+</form>
+
+
+<script>
+
+    /* ----------------------------
+    AGREGAR FILA
+    ---------------------------- */
+
+    function agregarFila(){
+
+    marcarCambios();
+
+    const tabla = document.querySelector("tbody")
+    const columnas = document.querySelectorAll("thead th").length - 1
+    const filaIndex = tabla.querySelectorAll("tr").length
+
+    const tr = document.createElement("tr")
+
+    // hidden ID
+    const hidden = document.createElement("input")
+    hidden.type="hidden"
+    hidden.name=`FilasID[${filaIndex}]`
+    hidden.value="0"
+    tr.appendChild(hidden)
+
+    // celdas
+    for(let j=0;j<columnas;j++){
+
+    let td=document.createElement("td")
+
+    td.innerHTML=
+    `<input type="text" name="Filas[${filaIndex}][${j}]" class="form-control"/>`
+
+    tr.appendChild(td)
+
+    }
+
+    // acción
+    let tdAccion=document.createElement("td")
+    tdAccion.style.whiteSpace="nowrap"
+
+    tdAccion.innerHTML=
+    `<button type="button" class="btn btn-danger" onclick="eliminarFila(this)">Eliminar</button>`
+
+    tr.appendChild(tdAccion)
+
+    tabla.appendChild(tr)
+
+    }
+
+
+
+    /* ----------------------------
+    ELIMINAR FILA
+    ---------------------------- */
+
+    function eliminarFila(btn){
+
+    marcarCambios()
+
+    btn.closest("tr").remove()
+
+    reordenarFilas()
+
+    }
+
+    function reordenarFilas(){
+
+    const filas=document.querySelectorAll("tbody tr")
+
+    filas.forEach((fila,i)=>{
+
+    let hidden=fila.querySelector("input[type='hidden']")
+    if(hidden) hidden.name=`FilasID[${i}]`
+
+    const inputs=fila.querySelectorAll("td input")
+
+    inputs.forEach((input,j)=>{
+    input.name=`Filas[${i}][${j}]`
+    })
+
+    })
+
+    }
+
+
+
+    /* ----------------------------
+    AGREGAR COLUMNA
+    ---------------------------- */
+
+    function agregarColumna(){
+
+    marcarCambios()
+
+    const encabezado=document.querySelector("thead tr")
+    const filas=document.querySelectorAll("tbody tr")
+
+    const index=encabezado.querySelectorAll("th").length-1
+
+    let th=document.createElement("th")
+
+    th.innerHTML=`
+    <div style="display:flex;gap:5px;align-items:center;">
+    <input type="text" name="Encabezados[${index}]" value="NuevaColumna" class="form-control"/>
+    <button type="button" class="btn btn-sm btn-danger" onclick="eliminarColumna(${index})">✖</button>
+    </div>
+    `
+
+    encabezado.insertBefore(th,encabezado.lastElementChild)
+
+    filas.forEach((fila,i)=>{
+
+    let td=document.createElement("td")
+
+    td.innerHTML=`<input type="text" name="Filas[${i}][${index}]" class="form-control"/>`
+
+    fila.insertBefore(td,fila.lastElementChild)
+
+    })
+
+    }
+
+
+
+    /* ----------------------------
+    ELIMINAR COLUMNA
+    CORREGIDO
+    (no toca columna acción)
+    ---------------------------- */
+
+    function eliminarColumna(indice){
+
+    marcarCambios()
+
+    // encabezados
+    const encabezado=document.querySelector("thead tr")
+    const ths=encabezado.querySelectorAll("th")
+
+    if(indice < ths.length-1)
+    ths[indice].remove()
+
+    // filas
+    const filas=document.querySelectorAll("tbody tr")
+
+    filas.forEach(fila=>{
+
+    const tds=fila.querySelectorAll("td")
+
+    if(indice < tds.length-1)
+    tds[indice].remove()
+
+    })
+
+    reordenarInputs()
+
+    }
+
+
+
+    /* ----------------------------
+    REORDENAR INPUTS
+    MUY IMPORTANTE
+    (evita corrupción de datos)
+    ---------------------------- */
+
+    function reordenarInputs(){
+
+    // encabezados
+    const encabezados=document.querySelectorAll("thead th")
+
+    encabezados.forEach((th,i)=>{
+
+    const input=th.querySelector("input")
+    const btn=th.querySelector("button")
+
+    if(input)
+    input.name=`Encabezados[${i}]`
+
+    if(btn)
+    btn.setAttribute("onclick",`eliminarColumna(${i})`)
+
+    })
+
+    // filas
+    const filas=document.querySelectorAll("tbody tr")
+
+    filas.forEach((fila,i)=>{
+
+    const hidden=fila.querySelector("input[type='hidden']")
+    if(hidden)
+    hidden.name=`FilasID[${i}]`
+
+    const inputs=fila.querySelectorAll("td input")
+
+    inputs.forEach((input,j)=>{
+
+    input.name=`Filas[${i}][${j}]`
+
+    })
+
+    })
+
+    }
+
+
+
+    /* ----------------------------
+    CAMBIOS SIN GUARDAR
+    ---------------------------- */
+
+    let cambiosSinGuardar=false
+
+    document.addEventListener("input",()=>{
+    cambiosSinGuardar=true
+    })
+
+    function marcarCambios(){
+    cambiosSinGuardar=true
+    }
+
+    window.addEventListener("beforeunload",function(e){
+
+    if(cambiosSinGuardar){
+    e.preventDefault()
+    e.returnValue=''
+    }
+
+    })
+
+        function autoResize(el) {
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+    }
+
+    window.addEventListener("load", () => {
+        document.querySelectorAll("textarea").forEach(t => {
+            autoResize(t);
+
+            t.addEventListener("input", () => autoResize(t));
+            t.addEventListener("keyup", () => autoResize(t));
+            t.addEventListener("focus", () => autoResize(t));
+        });
+    });
+</script>

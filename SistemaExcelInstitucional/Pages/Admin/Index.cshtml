@@ -1,0 +1,59 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Admin.IndexModel
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">Panel de Administración</h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Usuarios</h5>
+                    <p class="card-text">
+                        Crear, editar o desactivar usuarios del sistema.
+                    </p>
+
+                    <a asp-page="/Admin/Usuarios/Index" class="btn btn-primary">
+                        Gestionar Usuarios
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Áreas</h5>
+                    <p class="card-text">
+                        Administrar las áreas de la institución.
+                    </p>
+
+                    <div class="mt-auto d-flex justify-content-center">
+                        <a asp-page="/Admin/Areas/Index" class="btn btn-primary">
+                            Gestionar Áreas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Archivos</h5>
+                    <p class="card-text">
+                        Ver y controlar todos los archivos del sistema.
+                    </p>
+
+                    <a asp-page="/Admin/Archivos/Index" class="btn btn-primary">
+                        Ver Archivos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
