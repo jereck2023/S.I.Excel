@@ -44,14 +44,15 @@
                         @foreach (var cambio in Model.Cambios)
                         {
                             bool esFilaEliminada = cambio.CampoModificado == "Fila eliminada";
+                            bool esFilaCreada = cambio.CampoModificado == "Fila creada";
                             bool esColumnaEliminada = cambio.CampoModificado != null &&
                             cambio.CampoModificado.EndsWith("(Columna eliminada)");
-                            
-                            //bool esEncabezado = cambio.Fila == null && !esFilaEliminada && !esColumnaEliminada;
-                            bool esEncabezado = cambio.DatoID == null && !esFilaEliminada && !esColumnaEliminada;
+
+                            bool esEncabezado = cambio.Fila == null && !esFilaEliminada && !esColumnaEliminada && !esFilaCreada;
 
                             string idDetalleFila = $"detalle-fila-{detalleIndex}";
                             string idDetalleColumna = $"detalle-columna-{detalleIndex}";
+                            string idDetalleCreada = $"detalle-creada-{detalleIndex}";
 
                             <tr>
                                 <td>@cambio.Usuario</td>
@@ -61,7 +62,7 @@
                                     {
                                         <span class="badge bg-info text-dark">Encabezado</span>
                                     }
-                                    else if (esFilaEliminada || esColumnaEliminada)
+                                    else if (esFilaEliminada || esColumnaEliminada || esFilaCreada)
                                     {
                                         <span style="color:gray; font-style:italic;">—</span>
                                     }
@@ -87,6 +88,10 @@
                                     else if (esFilaEliminada)
                                     {
                                         <span style="color:#c0392b; font-weight:600;">Fila eliminada</span>
+                                    }
+                                    else if (esFilaCreada)
+                                    {
+                                        <span style="color:#27ae60; font-weight:600;">Fila creada</span>
                                     }
                                     else
                                     {
@@ -116,6 +121,19 @@
                                             Ver detalle
                                         </button>
                                     }
+                                    else if (esFilaCreada)
+                                    {
+                                        <div>@cambio.ValorAnterior</div>
+
+                                        @if (!string.IsNullOrWhiteSpace((string?)cambio.ValorNuevo))
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-success mt-2"
+                                                    onclick="toggleDetalle('@idDetalleCreada')">
+                                                Ver detalle
+                                            </button>
+                                        }
+                                    }
                                     else
                                     {
                                         @cambio.ValorAnterior
@@ -123,7 +141,7 @@
                                 </td>
 
                                 <td style="color:green; font-weight:600;">
-                                    @if (!esFilaEliminada && !esColumnaEliminada)
+                                    @if (!esFilaEliminada && !esColumnaEliminada && !esFilaCreada)
                                     {
                                         @cambio.ValorNuevo
                                     }
@@ -132,7 +150,7 @@
                                 <td>@cambio.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
 
                                 <td>
-                                    @if (!esFilaEliminada && !esColumnaEliminada)
+                                    @if (!esFilaEliminada && !esColumnaEliminada && !esFilaCreada)
                                     {
                                         <form method="post" asp-page-handler="Restaurar">
                                             <input type="hidden" name="cambioId" value="@cambio.CambioID" />
@@ -145,11 +163,12 @@
                                     }
                                     else
                                     {
-                                        <span class="text-muted" style="font-size:0.85em;">—</span>
+                                        <span class="text-muted">—</span>
                                     }
                                 </td>
                             </tr>
 
+                            @* FILA ELIMINADA *@
                             @if (esFilaEliminada)
                             {
                                 <tr id="@idDetalleFila" style="display:none; background-color:#fff8f8;">
@@ -159,18 +178,20 @@
                                             @{
                                                 var partes = ((string?)cambio.ValorAnterior ?? "").Split(" | ");
                                             }
-                                            <table class="table table-sm table-bordered" style="max-width:700px; margin:0;">
+                                            <table class="table table-sm table-bordered">
                                                 <tbody>
                                                     @foreach (var parte in partes)
                                                     {
-                                                        var separador = parte.IndexOf(':');
-                                                        if (separador > 0)
+                                                        var sep = parte.IndexOf(':');
+                                                        if (sep > 0)
                                                         {
-                                                            var campo = parte.Substring(0, separador).Trim();
-                                                            var valor = parte.Substring(separador + 1).Trim();
                                                             <tr>
-                                                                <td style="font-weight:600; width:40%; background:#fdecea;">@campo</td>
-                                                                <td>@(string.IsNullOrWhiteSpace(valor) ? "—" : valor)</td>
+                                                                <td style="font-weight:600; background:#fdecea;">
+                                                                    @parte.Substring(0, sep)
+                                                                </td>
+                                                                <td>
+                                                                    @(parte.Substring(sep + 1))
+                                                                </td>
                                                             </tr>
                                                         }
                                                     }
@@ -181,50 +202,77 @@
                                 </tr>
                             }
 
+                            @* FILA CREADA *@
+                            @if (esFilaCreada && !string.IsNullOrWhiteSpace((string?)cambio.ValorNuevo))
+                            {
+                                <tr id="@idDetalleCreada" style="display:none; background-color:#f3fff6;">
+                                    <td colspan="7" style="padding: 12px 20px;">
+                                        <strong style="color:#27ae60;">Datos ingresados:</strong>
+
+                                        <div style="margin-top:8px;">
+                                            @{
+                                                List<string> valores = new();
+
+                                                try
+                                                {
+                                                    valores = JsonSerializer.Deserialize<List<string>>((string?)cambio.ValorNuevo ?? "[]")
+                                                    ?? new List<string>();
+                                                }
+                                                catch { }
+                                            }
+
+                                            <table class="table table-sm table-bordered">
+                                                <tbody>
+                                                    @foreach (var item in valores)
+                                                    {
+                                                        var sep = item.IndexOf(':');
+                                                        if (sep > 0)
+                                                        {
+                                                            <tr>
+                                                                <td style="font-weight:600; background:#eafaf1;">
+                                                                    @item.Substring(0, sep)
+                                                                </td>
+                                                                <td>@item.Substring(sep + 1)</td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                            @* COLUMNA ELIMINADA *@
                             @if (esColumnaEliminada && !string.IsNullOrWhiteSpace((string?)cambio.ValorNuevo))
                             {
                                 <tr id="@idDetalleColumna" style="display:none; background-color:#fffaf3;">
                                     <td colspan="7" style="padding: 12px 20px;">
-                                        <strong style="color:#c0392b;">Valores eliminados de la columna:</strong>
-                                        <div style="margin-top:8px; max-height:280px; overflow-y:auto; border:1px solid #eee; background:#fff; padding:10px;">
+                                        <strong style="color:#c0392b;">Valores eliminados:</strong>
+
+                                        <div style="margin-top:8px; max-height:280px; overflow-y:auto;">
                                             @{
-                                                List<string> valoresColumna = new();
+                                                List<string> valores = new();
 
                                                 try
                                                 {
-                                                    valoresColumna = JsonSerializer.Deserialize<List<string>>((string?)cambio.ValorNuevo ?? "[]")
+                                                    valores = JsonSerializer.Deserialize<List<string>>((string?)cambio.ValorNuevo ?? "[]")
                                                     ?? new List<string>();
                                                 }
-                                                catch
-                                                {
-                                                    valoresColumna = new List<string>();
-                                                }
+                                                catch { }
                                             }
 
-                                            @if (valoresColumna.Any())
-                                            {
-                                                <table class="table table-sm table-bordered mb-0">
-                                                    <thead>
+                                            <table class="table table-sm table-bordered">
+                                                <tbody>
+                                                    @for (int i = 0; i < valores.Count; i++)
+                                                    {
                                                         <tr>
-                                                            <th style="width:70px;">#</th>
-                                                            <th>Valor eliminado</th>
+                                                            <td style="width:60px;">@(i + 1)</td>
+                                                            <td>@valores[i]</td>
                                                         </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @for (int i = 0; i < valoresColumna.Count; i++)
-                                                        {
-                                                            <tr>
-                                                                <td>@(i + 1)</td>
-                                                                <td>@valoresColumna[i]</td>
-                                                            </tr>
-                                                        }
-                                                    </tbody>
-                                                </table>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted">No hay detalle disponible.</span>
-                                            }
+                                                    }
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </td>
                                 </tr>

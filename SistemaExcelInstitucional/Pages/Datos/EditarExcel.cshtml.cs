@@ -126,10 +126,8 @@ namespace SistemaExcelInstitucional.Pages.Datos
             var encabezadosOriginales = JsonSerializer.Deserialize<List<string>>(archivo.EncabezadosJSON)
                                         ?? new List<string>();
 
-            // ----------------------------------------------------------------
             // PASO 1: Procesar columnas eliminadas
             // UN SOLO registro por columna con conteo de filas afectadas
-            // ----------------------------------------------------------------
             var colsElimOrdenadas = ColsEliminadasIndice
                 .Select((idx, pos) => new
                 {
@@ -227,14 +225,10 @@ namespace SistemaExcelInstitucional.Pages.Datos
             }
             //
 
-            // ----------------------------------------------------------------
             // PASO 2: Guardar encabezados nuevos
-            // ----------------------------------------------------------------
             archivo.EncabezadosJSON = JsonSerializer.Serialize(Encabezados);
 
-            // ----------------------------------------------------------------
             // PASO 3: Filas de la página actual para detectar eliminadas
-            // ----------------------------------------------------------------
             var datosPagina = _context.DatosExcel
                 .Where(d => d.ArchivoID == archivoId && d.Activo)
                 .OrderBy(d => d.DatoID)
@@ -245,9 +239,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
             while (FilasID.Count < Filas.Count)
                 FilasID.Add(0);
 
-            // ----------------------------------------------------------------
             // PASO 4: Actualizar / insertar filas
-            // ----------------------------------------------------------------
             for (int i = 0; i < Filas.Count; i++)
             {
                 while (Filas[i].Count < Encabezados.Count)
@@ -291,9 +283,26 @@ namespace SistemaExcelInstitucional.Pages.Datos
                         dato.ContenidoJSON = filaJson;
                     }
                 }
+
+                //
+
+                //else
+                //{
+                //    _context.DatosExcel.Add(new DatosExcel
+                //    {
+                //        ArchivoID = archivoId,
+                //        ContenidoJSON = filaJson,
+                //        FechaCarga = DateTime.Now,
+                //        AreaID = HttpContext.Session.GetInt32("AreaID") ?? 1,
+                //        UsuarioID = usuarioID,
+                //        Activo = true
+                //    });
+                //}
+
+                //
                 else
                 {
-                    _context.DatosExcel.Add(new DatosExcel
+                    var nuevaFila = new DatosExcel
                     {
                         ArchivoID = archivoId,
                         ContenidoJSON = filaJson,
@@ -301,14 +310,50 @@ namespace SistemaExcelInstitucional.Pages.Datos
                         AreaID = HttpContext.Session.GetInt32("AreaID") ?? 1,
                         UsuarioID = usuarioID,
                         Activo = true
+                    };
+
+                    _context.DatosExcel.Add(nuevaFila);
+
+
+                    // HISTORIAL: Fila creada (con detalle)
+                    // Guardar SOLO valores no vacíos
+                    var valoresNoVacios = new List<string>();
+
+                    for (int c = 0; c < Encabezados.Count; c++)
+                    {
+                        var val = c < Filas[i].Count ? (Filas[i][c] ?? "").Trim() : "";
+
+                        if (!string.IsNullOrWhiteSpace(val))
+                        {
+                            valoresNoVacios.Add($"{Encabezados[c]}: {val}");
+                        }
+                    }
+
+                    string resumen = valoresNoVacios.Any()
+                        ? $"{valoresNoVacios.Count} campo(s) con datos"
+                        : "Fila vacía";
+
+                    _context.HistorialCambios.Add(new HistorialCambios
+                    {
+                        ArchivoID = archivoId,
+                        DatoID = null, //importante: no pertenece a fila aún
+                        UsuarioID = usuarioID,
+                        CampoModificado = "Fila creada",
+                        ColumnaIndice = -1,
+                        ValorAnterior = resumen,
+                        ValorNuevo = JsonSerializer.Serialize(valoresNoVacios), // detalle
+                        FechaCambio = DateTime.Now
                     });
                 }
+                //
             }
 
-            // ----------------------------------------------------------------
+
+            //
+
             // PASO 5: Marcar filas eliminadas como inactivas
             // Guardar un resumen legible (campo:valor) en lugar de JSON crudo
-            // ----------------------------------------------------------------
+
             var idsRecibidos = FilasID.Where(id => id != 0).ToHashSet();
             var idsPagina = datosPagina.Select(d => d.DatoID).ToHashSet();
 
@@ -344,9 +389,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
                 });
             }
 
-            // ----------------------------------------------------------------
             // PASO 6: Liberar bloqueo
-            // ----------------------------------------------------------------
             archivo.EnEdicion = false;
             archivo.UsuarioEditandoID = null;
             archivo.FechaEdicion = null;

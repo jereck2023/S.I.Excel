@@ -115,6 +115,9 @@ namespace SistemaExcelInstitucional.Pages.Datos
             if (cambio == null)
                 return Page();
 
+            if (cambio.DatoID == null)
+                return Page();
+
             var dato = _context.DatosExcel
                 .FirstOrDefault(d => d.DatoID == cambio.DatoID);
 
@@ -123,7 +126,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
 
             var rol = HttpContext.Session.GetString("Rol");
 
-            //Si NO es admin, validar permisos
+            // Si NO es admin, validar permisos
             if (rol != "Admin")
             {
                 var areaUsuario = HttpContext.Session.GetInt32("AreaID");
@@ -143,42 +146,52 @@ namespace SistemaExcelInstitucional.Pages.Datos
             var archivo = _context.ArchivosExcel
                 .FirstOrDefault(a => a.ArchivoID == dato.ArchivoID);
 
+            if (archivo == null)
+                return Page();
+
             var encabezados = JsonSerializer.Deserialize<List<string>>(archivo.EncabezadosJSON)
                              ?? new List<string>();
 
-            //Busca la columna por nombre
-            var nombreCampo = cambio.CampoModificado.Replace(" (Restaurado)", "");
+            // Buscar la columna por nombre
+            var nombreCampo = (cambio.CampoModificado ?? "").Replace(" (Restaurado)", "");
             int indiceColumna = encabezados.IndexOf(nombreCampo);
 
-            //Usar indice como respaldo
+            // Usar índice como respaldo
             if (indiceColumna == -1)
             {
                 indiceColumna = cambio.ColumnaIndice;
             }
 
-            //Protección contra errores
-            if (indiceColumna >= 0 && indiceColumna < fila.Count)
+            // Protección contra errores
+            if (indiceColumna < 0 || indiceColumna >= fila.Count)
+                return RedirectToPage(new { archivoId = dato.ArchivoID });
+
+            var valorActual = fila[indiceColumna] ?? "";
+            var valorRestaurado = cambio.ValorAnterior ?? "";
+
+            // Si ya está en el valor que queremos restaurar, no hacer nada
+            if (valorActual == valorRestaurado)
+                return RedirectToPage(new { archivoId = dato.ArchivoID });
+
+            fila[indiceColumna] = valorRestaurado;
+            dato.ContenidoJSON = JsonSerializer.Serialize(fila);
+
+            var usuarioID = HttpContext.Session.GetInt32("UsuarioID") ?? 0;
+
+            var nuevoHistorial = new HistorialCambios
             {
-                var valorActual = fila[indiceColumna];
-                fila[indiceColumna] = cambio.ValorAnterior;
-                dato.ContenidoJSON = JsonSerializer.Serialize(fila);
+                ArchivoID = dato.ArchivoID,
+                DatoID = dato.DatoID,
+                UsuarioID = usuarioID,
+                CampoModificado = (cambio.CampoModificado ?? "") + " (Restaurado)",
+                ColumnaIndice = cambio.ColumnaIndice,
+                ValorAnterior = valorActual,
+                ValorNuevo = valorRestaurado,
+                FechaCambio = DateTime.Now
+            };
 
-                var usuarioID = HttpContext.Session.GetInt32("UsuarioID");
-
-                var nuevoHistorial = new HistorialCambios
-                {
-                    DatoID = dato.DatoID,
-                    UsuarioID = usuarioID ?? 0,
-                    CampoModificado = cambio.CampoModificado + " (Restaurado)",
-                    ColumnaIndice = cambio.ColumnaIndice,
-                    ValorAnterior = valorActual,
-                    ValorNuevo = cambio.ValorAnterior,
-                    FechaCambio = DateTime.Now
-                };
-
-                _context.HistorialCambios.Add(nuevoHistorial);
-                _context.SaveChanges();
-            }
+            _context.HistorialCambios.Add(nuevoHistorial);
+            _context.SaveChanges();
 
             return RedirectToPage(new { archivoId = dato.ArchivoID });
         }
