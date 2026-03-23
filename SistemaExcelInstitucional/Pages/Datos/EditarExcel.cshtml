@@ -3,12 +3,26 @@
 
 <h2>Editar Excel</h2>
 
-<form method="post" asp-page-handler="Cancelar">
-    <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
-    <button type="submit" class="btn btn-secondary">Cancelar</button>
-</form>
+<div style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
+    <form method="post" asp-page-handler="Cancelar" style="margin:0;">
+        <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
+        <button type="submit" class="btn btn-secondary">Cancelar</button>
+    </form>
 
-<form method="post">
+    <button type="button" class="btn btn-primary" onclick="agregarFila()">
+        + Agregar fila
+    </button>
+
+    <button type="button" class="btn btn-secondary" onclick="agregarColumna()">
+        + Agregar columna
+    </button>
+
+    <button type="submit" form="form-editar-excel" class="btn btn-success" onclick="cambiosSinGuardar=false">
+        Guardar cambios
+    </button>
+</div>
+
+<form method="post" id="form-editar-excel">
 
     <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
     <input type="hidden" name="pagina" value="@Model.PaginaActual" />

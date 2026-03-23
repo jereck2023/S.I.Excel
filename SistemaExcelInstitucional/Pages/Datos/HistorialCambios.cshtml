@@ -21,6 +21,23 @@
         </a>
     }
 
+    <div id="avisoCambiosNuevos"
+         class="alert alert-info d-none d-flex justify-content-between align-items-center"
+         role="alert"
+         style="gap: 10px;">
+        <span>Hay cambios nuevos en el historial.</span>
+
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-primary" onclick="location.reload()">
+                Actualizar
+            </button>
+
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cerrarAvisoCambios()">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
     <div class="card shadow-sm">
         <div class="card-body">
             <div class="table-responsive">
@@ -293,4 +310,39 @@
         if (!fila) return;
         fila.style.display = fila.style.display === "none" ? "table-row" : "none";
     }
+
+    let ultimoCambioActual = @Model.UltimoCambioID;
+    let avisoCerradoManualmente = false;
+
+    function cerrarAvisoCambios() {
+        const aviso = document.getElementById("avisoCambiosNuevos");
+        if (!aviso) return;
+
+        aviso.classList.add("d-none");
+        avisoCerradoManualmente = true;
+    }
+
+    async function revisarCambiosNuevos() {
+        try {
+            const response = await fetch(`?handler=UltimoCambio&archivoId=@Model.ArchivoID`, {
+                cache: "no-store"
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+            if (!data || typeof data.ultimoCambioId !== "number") return;
+
+            if (data.ultimoCambioId > ultimoCambioActual && !avisoCerradoManualmente) {
+                const aviso = document.getElementById("avisoCambiosNuevos");
+                if (aviso) {
+                    aviso.classList.remove("d-none");
+                }
+            }
+        } catch {
+            // Silencioso: si falla la consulta, no interrumpimos al usuario
+        }
+    }
+
+    setInterval(revisarCambiosNuevos, 10000);
 </script>

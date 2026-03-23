@@ -19,7 +19,9 @@ namespace SistemaExcelInstitucional.Pages.Datos
 
         public int ArchivoID { get; set; }
 
-        public bool EsAdmin { get; set; } 
+        public bool EsAdmin { get; set; }
+
+        public int UltimoCambioID { get; set; }
 
         public IActionResult OnGet(int archivoId)
         {
@@ -78,7 +80,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
                        join d in _context.DatosExcel on h.DatoID equals d.DatoID into datosJoin
                        from d in datosJoin.DefaultIfEmpty() // LEFT JOIN
 
-                           // 🔥 FILTRAMOS POR ARCHIVO DESDE HISTORIAL
+                           // FILTRAMOS POR ARCHIVO DESDE HISTORIAL
                        where h.ArchivoID == archivoId
 
                        orderby h.FechaCambio descending
@@ -91,7 +93,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
                                : u.UsuarioNombre + " (" + _context.Areas
                                    .FirstOrDefault(a => a.AreaID == u.AreaID).AreaNombre + ")",
 
-                           // 🔥 Manejo correcto de filas
+                           //Manejo correcto de filas
                            Fila = h.DatoID == null
                                ? (int?)null
                                : (mapaFilas.ContainsKey(h.DatoID.Value)
@@ -104,7 +106,23 @@ namespace SistemaExcelInstitucional.Pages.Datos
                            h.FechaCambio
                        }).ToList<dynamic>();
 
+            UltimoCambioID = _context.HistorialCambios
+            .Where(h => h.ArchivoID == archivoId)
+            .OrderByDescending(h => h.CambioID)
+            .Select(h => h.CambioID)
+            .FirstOrDefault();
             return Page();
+        }
+
+        public JsonResult OnGetUltimoCambio(int archivoId)
+        {
+            var ultimoCambioId = _context.HistorialCambios
+                .Where(h => h.ArchivoID == archivoId)
+                .OrderByDescending(h => h.CambioID)
+                .Select(h => h.CambioID)
+                .FirstOrDefault();
+
+            return new JsonResult(new { ultimoCambioId });
         }
 
         public IActionResult OnPostRestaurar(int cambioId)
