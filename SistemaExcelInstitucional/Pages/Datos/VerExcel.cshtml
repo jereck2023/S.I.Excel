@@ -1,0 +1,64 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Datos.VerExcelModel
+@inject SistemaExcelInstitucional.Data.AppDbContext _context
+
+@{
+    var areaUsuario = HttpContext.Session.GetInt32("AreaID");
+    var permiso = _context.PermisosArchivo
+        .FirstOrDefault(p => p.ArchivoID == Model.ArchivoID && p.AreaID == areaUsuario);
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Contenido del Excel</h2>
+
+    <div class="mb-4">
+        <a asp-page="/Datos/EditarExcel" asp-route-archivoId="@Request.Query["archivoId"]" class="btn btn-primary me-2">
+            Editar
+        </a>
+
+        <a href="/Datos/DescargarExcel?archivoId=@Model.ArchivoID" class="btn btn-success me-2">
+            Descargar Excel
+        </a>
+
+        @if (permiso != null && permiso.PuedeEditar)
+        {
+            <a asp-page="/Datos/HistorialCambios"
+               asp-route-archivoId="@Model.ArchivoID"
+               class="btn btn-warning me-2">
+                Ver Historial
+            </a>
+        }
+
+        <a asp-page="/Datos/ListaExcels" class="btn btn-outline-secondary">
+            Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            @foreach (var encabezado in Model.Encabezados)
+                            {
+                                <th>@encabezado</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fila in Model.Filas)
+                        {
+                            <tr>
+                                @foreach (var celda in fila)
+                                {
+                                    <td>@celda</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

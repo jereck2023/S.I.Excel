@@ -1,0 +1,79 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Admin.Areas.IndexModel
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Gestión de Áreas</h2>
+
+        <div>
+            <a asp-page="CrearArea" class="btn btn-success">
+                Crear Nueva Área
+            </a>
+
+            <a asp-page="/Admin/Index" class="btn btn-outline-secondary">
+                Volver
+            </a>
+        </div>
+    </div>
+
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Área</th>
+                            <th style="width:150px">Usuarios</th>
+                            <th style="width:120px">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var area in Model.Areas)
+                        {
+                            <tr>
+
+                                <td>@area.AreaNombre</td>
+
+                                <td>
+                                    @{
+                                        int cantidad = 0;
+
+                                        if (Model.UsuariosPorArea.ContainsKey(area.AreaID))
+                                        {
+                                            cantidad = Model.UsuariosPorArea[area.AreaID];
+                                        }
+                                    }
+
+                                    <span class="badge bg-primary">
+                                        @cantidad
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-page="EditarArea"
+                                       asp-route-id="@area.AreaID"
+                                       class="btn btn-warning btn-sm">
+                                        Editar
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

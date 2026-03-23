@@ -1,0 +1,73 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Admin.Usuarios.CrearUsuarioModel
+
+<style>
+    /* Oculta el cuadro rojo si no tiene mensajes de error dentro */
+    .alert-danger:empty,
+    .validation-summary-valid {
+        display: none !important;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Crear Usuario</h2>
+
+        <a asp-page="Index" class="btn btn-outline-secondary">
+            Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+            <form method="post">
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input asp-for="NuevoUsuario.UsuarioNombre" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Login</label>
+                    <input asp-for="NuevoUsuario.UsuarioLogin" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Área</label>
+                    <select asp-for="NuevoUsuario.AreaID"
+                            asp-items="Model.Areas"
+                            class="form-select">
+                        <option value="">Seleccione área</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Rol</label>
+                    <select asp-for="NuevoUsuario.Rol"
+                            asp-items="Model.Roles"
+                            class="form-select">
+                    </select>
+                </div>
+
+                <div class="mt-4">
+
+                    <button type="submit" class="btn btn-success">
+                        Crear Usuario
+                    </button>
+
+                    <a asp-page="Index" class="btn btn-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

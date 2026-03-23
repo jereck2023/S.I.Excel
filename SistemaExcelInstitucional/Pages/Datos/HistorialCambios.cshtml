@@ -1,0 +1,179 @@
+﻿@page "{archivoId:int}"
+@model SistemaExcelInstitucional.Pages.Datos.HistorialCambiosModel
+
+<div class="container mt-4">
+    <h2 class="mb-3">Historial de cambios</h2>
+
+    @if (Model.EsAdmin)
+    {
+        <a asp-page="/Admin/Archivos/Index"
+           class="btn btn-outline-secondary mb-3">
+            Volver a Archivos
+        </a>
+    }
+    else
+    {
+        <a asp-page="/Datos/VerExcel"
+           asp-route-archivoId="@Model.ArchivoID"
+           class="btn btn-outline-secondary mb-3">
+            Volver al Excel
+        </a>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Fila</th>
+                            <th>Campo</th>
+                            <th>Valor anterior</th>
+                            <th>Valor nuevo</th>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int detalleIndex = 0;
+                        }
+                        @foreach (var cambio in Model.Cambios)
+                        {
+                            bool esFilaEliminada = cambio.CampoModificado == "Fila eliminada";
+                            bool esColumnaEliminada = cambio.CampoModificado != null &&
+                            cambio.CampoModificado.EndsWith("(Columna eliminada)");
+                            string idDetalle = $"detalle-{detalleIndex}";
+
+                            <tr>
+                                <td>@cambio.Usuario</td>
+
+                                <td>
+                                    @if (esFilaEliminada || esColumnaEliminada)
+                                    {
+                                        <span style="color:gray; font-style:italic;">—</span>
+                                    }
+                                    else if (cambio.Fila == -1)
+                                    {
+                                        <span style="color:gray">Fila eliminada</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Fila @cambio.Fila</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (esColumnaEliminada)
+                                    {
+                                        <span style="color:#c0392b; font-weight:600;">
+                                            @cambio.CampoModificado.Replace(" (Columna eliminada)", "")
+                                        </span>
+                                        <br />
+                                        <small class="text-muted">Columna eliminada</small>
+                                    }
+                                    else if (esFilaEliminada)
+                                    {
+                                        <span style="color:#c0392b; font-weight:600;">Fila eliminada</span>
+                                    }
+                                    else
+                                    {
+                                        @cambio.CampoModificado
+                                    }
+                                </td>
+
+                                <td style="color:red; font-weight:600;">
+                                    @if (esColumnaEliminada)
+                                    {
+                                        <small>@cambio.ValorAnterior</small>
+                                    }
+                                    else if (esFilaEliminada)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                onclick="toggleDetalle('@idDetalle')">
+                                            Ver detalle
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @cambio.ValorAnterior
+                                    }
+                                </td>
+
+                                <td style="color:green; font-weight:600;">
+                                    @if (!esFilaEliminada && !esColumnaEliminada)
+                                    {
+                                        @cambio.ValorNuevo
+                                    }
+                                </td>
+
+                                <td>@cambio.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td>
+                                    @if (!esFilaEliminada && !esColumnaEliminada)
+                                    {
+                                        <form method="post" asp-page-handler="Restaurar">
+                                            <input type="hidden" name="cambioId" value="@cambio.CambioID" />
+                                            <button type="submit"
+                                                    class="btn btn-warning btn-sm"
+                                                    onclick="return confirm('¿Seguro que quieres restaurar este valor?');">
+                                                Restaurar
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:0.85em;">—</span>
+                                    }
+                                </td>
+                            </tr>
+
+                            @if (esFilaEliminada)
+                            {
+                                <tr id="@idDetalle" style="display:none; background-color:#fff8f8;">
+                                    <td colspan="7" style="padding: 12px 20px;">
+                                        <strong style="color:#c0392b;">Datos de la fila eliminada:</strong>
+                                        <div style="margin-top:8px;">
+                                            @{
+                                                var partes = ((string)cambio.ValorAnterior ?? "").Split(" | ");
+                                            }
+                                            <table class="table table-sm table-bordered" style="max-width:700px; margin:0;">
+                                                <tbody>
+                                                    @foreach (var parte in partes)
+                                                    {
+                                                        var separador = parte.IndexOf(':');
+                                                        if (separador > 0)
+                                                        {
+                                                            var campo = parte.Substring(0, separador).Trim();
+                                                            var valor = parte.Substring(separador + 1).Trim();
+                                                            <tr>
+                                                                <td style="font-weight:600; width:40%; background:#fdecea;">@campo</td>
+                                                                <td>@(string.IsNullOrWhiteSpace(valor) ? "—" : valor)</td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                            detalleIndex++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDetalle(id) {
+        const fila = document.getElementById(id);
+        if (!fila) return;
+        fila.style.display = fila.style.display === "none" ? "table-row" : "none";
+    }
+</script>

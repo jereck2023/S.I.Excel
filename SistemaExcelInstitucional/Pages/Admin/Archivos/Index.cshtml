@@ -1,0 +1,169 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Admin.Archivos.IndexModel
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Archivos del Sistema</h2>
+
+        <a asp-page="/Admin/Index" class="btn btn-outline-secondary">
+            Volver
+        </a>
+    </div>
+
+    <form method="get" class="mb-3">
+        <div class="row">
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Filtrar por área</label>
+                <select name="AreaFiltro" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todas las áreas</option>
+
+                    @foreach (var area in Model.Areas)
+                    {
+                        <option value="@area.AreaID" selected="@(area.AreaID == Model.AreaFiltro)">
+                            @area.AreaNombre
+                        </option>
+                    }
+                </select>
+            </div>
+
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Archivo</th>
+                            <th>Área</th>
+                            <th>Subido por</th>
+                            <th>Fecha y Hora de subida</th>
+                            <th>Última modificación</th>
+                            <th style="width:180px">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var archivo in Model.Archivos)
+                        {
+                            <tr>
+
+                                <td>@archivo.ArchivoID</td>
+
+                                <td>
+                                    <div>
+                                        <div>@archivo.NombreArchivo</div>
+
+                                        <div id="estado-@archivo.ArchivoID" class="small mt-1">
+                                            @if (archivo.EnEdicion == true && !string.IsNullOrEmpty(archivo.UsuarioEditando))
+                                            {
+                                                <span class="text-danger fw-semibold">
+                                                    🔴 En uso por @archivo.UsuarioEditando
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-success">
+                                                    <span style="font-size: 1.2em;">●</span> Disponible
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @archivo.AreaNombre
+                                    </span>
+                                </td>
+
+                                <td>@archivo.UsuarioNombre</td>
+
+                                <td>@archivo.FechaSubida.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                <td>
+                                    @{
+                                        var ultima = archivo.FechaEdicion ?? archivo.FechaSubida;
+                                    }
+                                    @ultima.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <a asp-page="/Datos/DescargarExcel"
+                                           asp-route-archivoId="@archivo.ArchivoID"
+                                           class="btn btn-primary btn-sm">
+                                            Descargar
+                                        </a>
+
+                                        <a asp-page="/Datos/HistorialCambios"
+                                           asp-route-archivoId="@archivo.ArchivoID"
+                                           class="btn btn-info btn-sm">
+                                            Historial
+                                        </a>
+
+                                        <form method="post"
+                                              asp-page-handler="Eliminar"
+                                              asp-route-id="@archivo.ArchivoID"
+                                              style="display:inline">
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Eliminar este archivo?')">
+                                                Eliminar
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        setInterval(async () => {
+
+            try {
+                const res = await fetch('/Admin/Archivos/Index?handler=EstadoEdicion');
+                const data = await res.json();
+
+                data.forEach(a => {
+
+                    const estadoDiv = document.getElementById("estado-" + a.archivoID);
+
+                    if (!estadoDiv) return;
+
+                    if (a.usuarioEditando) {
+                        estadoDiv.innerHTML = `<span class="text-danger fw-semibold">🔴 En uso por ${a.usuarioEditando}</span>`;
+                    } else {
+                        estadoDiv.innerHTML = `<span class="text-success"><span style="font-size:1.2em;">●</span> Disponible</span>`;
+                    }
+
+                });
+
+            } catch (error) {
+                console.error("Error:", error);
+            }
+
+        }, 3000);
+    </script>
+</div>

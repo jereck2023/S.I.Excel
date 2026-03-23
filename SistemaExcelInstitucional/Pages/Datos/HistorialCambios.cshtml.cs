@@ -1,0 +1,155 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using SistemaExcelInstitucional.Data;
+using SistemaExcelInstitucional.Models;
+using System.Text.Json;
+
+namespace SistemaExcelInstitucional.Pages.Datos
+{
+    public class HistorialCambiosModel : PageModel
+    {
+        private readonly AppDbContext _context;
+
+        public HistorialCambiosModel(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public List<dynamic> Cambios { get; set; } = new();
+
+        public int ArchivoID { get; set; }
+
+        public bool EsAdmin { get; set; } 
+
+        public IActionResult OnGet(int archivoId)
+        {
+            ArchivoID = archivoId;
+
+            EsAdmin = HttpContext.Session.GetString("Rol") == "Admin"; //Reciclar historial para admin
+
+            //Si NO es admin, validar permisos
+            if (!EsAdmin)
+            {
+                var areaUsuario = HttpContext.Session.GetInt32("AreaID");
+
+                var permiso = _context.PermisosArchivo
+                    .FirstOrDefault(p => p.ArchivoID == archivoId && p.AreaID == areaUsuario);
+
+                if (permiso == null || !permiso.PuedeEditar)
+                {
+                    return RedirectToPage("/Datos/AccesoDenegado");
+                }
+            }
+
+            // Obtener las filas del archivo en orden
+            var filas = _context.DatosExcel
+                .Where(d => d.ArchivoID == archivoId && d.Activo)
+                .OrderBy(d => d.DatoID)
+                .ToList();
+
+            // Crear mapa DatoID -> Numero de fila visible
+            var mapaFilas = filas
+                .Select((f, i) => new { f.DatoID, NumeroFila = i + 1 })
+                .ToDictionary(x => x.DatoID, x => x.NumeroFila);
+
+            //Obtener Historial
+            Cambios = (from h in _context.HistorialCambios
+                       join u in _context.Usuarios on h.UsuarioID equals u.UsuarioID
+                       join d in _context.DatosExcel on h.DatoID equals d.DatoID
+                       where d.ArchivoID == archivoId
+                       orderby h.FechaCambio descending
+                       select new
+                       {
+                           h.CambioID,
+                           //Usuario = u.UsuarioNombre,
+                           Usuario = EsAdmin
+                           ? u.UsuarioNombre + " (" + u.UsuarioLogin + ")"
+                           : u.UsuarioNombre + " (" + _context.Areas
+                          .FirstOrDefault(a => a.AreaID == u.AreaID).AreaNombre + ")", //Username + login en el historial admin
+                           Fila = mapaFilas.ContainsKey(d.DatoID) ? mapaFilas[d.DatoID] : -1,
+                           h.CampoModificado,
+                           h.ValorAnterior,
+                           h.ValorNuevo,
+                           h.FechaCambio
+                       }).ToList<dynamic>();
+
+            return Page();
+        }
+
+        public IActionResult OnPostRestaurar(int cambioId)
+        {
+            var cambio = _context.HistorialCambios
+                .FirstOrDefault(c => c.CambioID == cambioId);
+
+            if (cambio == null)
+                return Page();
+
+            var dato = _context.DatosExcel
+                .FirstOrDefault(d => d.DatoID == cambio.DatoID);
+
+            if (dato == null)
+                return Page();
+
+            var rol = HttpContext.Session.GetString("Rol");
+
+            //Si NO es admin, validar permisos
+            if (rol != "Admin")
+            {
+                var areaUsuario = HttpContext.Session.GetInt32("AreaID");
+
+                var permiso = _context.PermisosArchivo
+                    .FirstOrDefault(p => p.ArchivoID == dato.ArchivoID && p.AreaID == areaUsuario);
+
+                if (permiso == null || !permiso.PuedeEditar)
+                {
+                    return RedirectToPage("/Datos/AccesoDenegado");
+                }
+            }
+
+            var fila = JsonSerializer.Deserialize<List<string>>(dato.ContenidoJSON)
+                       ?? new List<string>();
+
+            var archivo = _context.ArchivosExcel
+                .FirstOrDefault(a => a.ArchivoID == dato.ArchivoID);
+
+            var encabezados = JsonSerializer.Deserialize<List<string>>(archivo.EncabezadosJSON)
+                             ?? new List<string>();
+
+            //Busca la columna por nombre
+            var nombreCampo = cambio.CampoModificado.Replace(" (Restaurado)", "");
+            int indiceColumna = encabezados.IndexOf(nombreCampo);
+
+            //Usar indice como respaldo
+            if (indiceColumna == -1)
+            {
+                indiceColumna = cambio.ColumnaIndice;
+            }
+
+            //Protección contra errores
+            if (indiceColumna >= 0 && indiceColumna < fila.Count)
+            {
+                var valorActual = fila[indiceColumna];
+                fila[indiceColumna] = cambio.ValorAnterior;
+                dato.ContenidoJSON = JsonSerializer.Serialize(fila);
+
+                var usuarioID = HttpContext.Session.GetInt32("UsuarioID");
+
+                var nuevoHistorial = new HistorialCambios
+                {
+                    DatoID = dato.DatoID,
+                    UsuarioID = usuarioID ?? 0,
+                    CampoModificado = cambio.CampoModificado + " (Restaurado)",
+                    ColumnaIndice = cambio.ColumnaIndice,
+                    ValorAnterior = valorActual,
+                    ValorNuevo = cambio.ValorAnterior,
+                    FechaCambio = DateTime.Now
+                };
+
+                _context.HistorialCambios.Add(nuevoHistorial);
+                _context.SaveChanges();
+            }
+
+            return RedirectToPage(new { archivoId = dato.ArchivoID });
+        }
+    }
+}

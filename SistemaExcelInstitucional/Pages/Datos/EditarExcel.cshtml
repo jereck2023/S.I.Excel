@@ -1,0 +1,359 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Datos.EditarExcelModel
+
+<h2>Editar Excel</h2>
+
+<form method="post" asp-page-handler="Cancelar">
+    <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
+    <button type="submit" class="btn btn-secondary">Cancelar</button>
+</form>
+
+<form method="post">
+
+    <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
+    <input type="hidden" name="pagina" value="@Model.PaginaActual" />
+
+    {{-- NUEVO: contenedor para registrar columnas eliminadas --}}
+    <div id="columnas-eliminadas-container"></div>
+
+    <table class="table" style="width:100%;">
+
+        <colgroup>
+            @for (int i = 0; i < Model.Encabezados.Count; i++)
+            {
+                <col style="width:120px;" />
+            }
+            <col style="width:120px;" />
+        </colgroup>
+
+        <thead>
+            <tr>
+
+                @for (int i = 0; i < Model.Encabezados.Count; i++)
+                {
+                    <th data-col-index="@i">
+                        <div style="display:flex; gap:5px; align-items:center;">
+
+                            <input type="text"
+                                   name="Encabezados[@i]"
+                                   value="@Model.Encabezados[i]"
+                                   class="form-control form-control-sm" />
+
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="eliminarColumna(this)">
+                                ✖
+                            </button>
+
+                        </div>
+                    </th>
+                }
+
+                {{-- th de Accion sin input: nunca se envia como encabezado --}}
+                <th class="th-accion" style="width:120px; text-align:center;">Acción</th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @for (int i = 0; i < Model.Filas.Count; i++)
+            {
+                <tr>
+
+                    <input type="hidden" name="FilasID[@i]" value="@Model.FilasID[i]" />
+
+                    @for (int j = 0; j < Model.Filas[i].Count; j++)
+                    {
+                        <td style="overflow:hidden; vertical-align:top;">
+                            <textarea name="Filas[@i][@j]"
+                              class="form-control form-control-sm"
+                              rows="1"
+                              oninput="autoResize(this)"
+                              onkeyup="autoResize(this)"
+                              onfocus="autoResize(this)"
+                              style="resize:none; overflow:hidden;">@Model.Filas[i][j]?.Trim()</textarea>
+                        </td>
+                    }
+
+                    <td style="width:120px; white-space:nowrap; overflow:hidden;">
+
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                onclick="eliminarFila(this)">
+                            Eliminar
+                        </button>
+
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+
+    <div class="mt-3">
+
+        @if (Model.PaginaActual > 1)
+        {
+            <a class="btn btn-secondary"
+               href="?archivoId=@Model.ArchivoID&pagina=@(Model.PaginaActual - 1)">
+                Anterior
+            </a>
+        }
+
+        <span style="margin:10px;">
+            Página @Model.PaginaActual de @Model.TotalPaginas
+        </span>
+
+        @if (Model.PaginaActual < Model.TotalPaginas)
+        {
+            <a class="btn btn-secondary"
+               href="?archivoId=@Model.ArchivoID&pagina=@(Model.PaginaActual + 1)">
+                Siguiente →
+            </a>
+        }
+
+    </div>
+
+
+    <div style="margin-top:20px">
+
+        <button type="button" class="btn btn-primary" onclick="agregarFila()">
+            + Agregar fila
+        </button>
+
+        <button type="button" class="btn btn-secondary" onclick="agregarColumna()">
+            + Agregar columna
+        </button>
+
+        <button type="submit" class="btn btn-success" onclick="cambiosSinGuardar=false">
+            Guardar Cambios
+        </button>
+
+    </div>
+
+</form>
+
+
+<script>
+
+    /* ----------------------------
+    AGREGAR FILA
+    ---------------------------- */
+
+    function agregarFila(){
+        marcarCambios();
+
+        const tabla = document.querySelector("tbody");
+        const columnas = document.querySelectorAll("thead th:not(.th-accion)").length;
+        const filaIndex = tabla.querySelectorAll("tr").length;
+
+        const tr = document.createElement("tr");
+
+        const hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.name = `FilasID[${filaIndex}]`;
+        hidden.value = "0";
+        tr.appendChild(hidden);
+
+        for(let j = 0; j < columnas; j++){
+            let td = document.createElement("td");
+            td.innerHTML = `<textarea name="Filas[${filaIndex}][${j}]" class="form-control form-control-sm" rows="1" style="resize:none;overflow:hidden;" oninput="autoResize(this)"></textarea>`;
+            tr.appendChild(td);
+        }
+
+        let tdAccion = document.createElement("td");
+        tdAccion.style.whiteSpace = "nowrap";
+        tdAccion.innerHTML = `<button type="button" class="btn btn-danger btn-sm" onclick="eliminarFila(this)">Eliminar</button>`;
+        tr.appendChild(tdAccion);
+
+        tabla.appendChild(tr);
+    }
+
+
+    /* ----------------------------
+    ELIMINAR FILA
+    ---------------------------- */
+
+    function eliminarFila(btn){
+        marcarCambios();
+        btn.closest("tr").remove();
+        reordenarFilas();
+    }
+
+    function reordenarFilas(){
+        const filas = document.querySelectorAll("tbody tr");
+
+        filas.forEach((fila, i) => {
+            let hidden = fila.querySelector("input[type='hidden']");
+            if(hidden) hidden.name = `FilasID[${i}]`;
+
+            // Solo reordenar los td que tienen celdas de datos (no el td Accion)
+            const tds = fila.querySelectorAll("td");
+            let colIndex = 0;
+            tds.forEach(td => {
+                const campo = td.querySelector("textarea, input[type='text']");
+                if(campo){
+                    campo.name = `Filas[${i}][${colIndex}]`;
+                    colIndex++;
+                }
+            });
+        });
+    }
+
+
+    /* ----------------------------
+    AGREGAR COLUMNA
+    ---------------------------- */
+
+    function agregarColumna(){
+        marcarCambios();
+
+        const encabezado = document.querySelector("thead tr");
+        const filas = document.querySelectorAll("tbody tr");
+
+        // Contar solo columnas reales (sin th-accion)
+        const index = encabezado.querySelectorAll("th:not(.th-accion)").length;
+
+        let th = document.createElement("th");
+        th.setAttribute("data-col-index", index);
+        th.innerHTML = `
+            <div style="display:flex;gap:5px;align-items:center;">
+                <input type="text" name="Encabezados[${index}]" value="NuevaColumna" class="form-control form-control-sm"/>
+                <button type="button" class="btn btn-sm btn-danger" onclick="eliminarColumna(this)">✖</button>
+            </div>`;
+
+        // Insertar ANTES del th Accion
+        encabezado.insertBefore(th, encabezado.querySelector(".th-accion"));
+
+        filas.forEach((fila, i) => {
+            let td = document.createElement("td");
+            td.innerHTML = `<textarea name="Filas[${i}][${index}]" class="form-control form-control-sm" rows="1" style="resize:none;overflow:hidden;" oninput="autoResize(this)"></textarea>`;
+            // Insertar ANTES del ultimo td (Accion)
+            fila.insertBefore(td, fila.lastElementChild);
+        });
+
+        reordenarInputs();
+    }
+
+
+    /* ----------------------------
+    ELIMINAR COLUMNA
+    CORREGIDO: recibe btn (this) en vez de indice
+    para que el indice sea siempre el real del DOM
+    ---------------------------- */
+
+    function eliminarColumna(btn){
+        marcarCambios();
+
+        const th = btn.closest("th");
+        const encabezado = document.querySelector("thead tr");
+
+        // Calcular indice real entre los th no-accion
+        const ths = Array.from(encabezado.querySelectorAll("th:not(.th-accion)"));
+        const indice = ths.indexOf(th);
+
+        if(indice === -1) return;
+
+        // Guardar nombre para el historial
+        const nombreColumna = th.querySelector("input") ? th.querySelector("input").value : `Columna ${indice + 1}`;
+        registrarColumnaEliminada(indice, nombreColumna);
+
+        th.remove();
+
+        const filas = document.querySelectorAll("tbody tr");
+        filas.forEach(fila => {
+            const tds = fila.querySelectorAll("td");
+            // -1 para no tocar el td Accion (ultimo)
+            if(indice < tds.length - 1){
+                tds[indice].remove();
+            }
+        });
+
+        reordenarInputs();
+    }
+
+
+    /* ----------------------------
+    REGISTRAR COLUMNA ELIMINADA
+    Envia al backend que columna fue eliminada
+    para registrarla en el historial
+    ---------------------------- */
+
+    function registrarColumnaEliminada(indice, nombre){
+        const container = document.getElementById("columnas-eliminadas-container");
+        const count = container.querySelectorAll("input[name^='ColsEliminadasIndice']").length;
+
+        const hiddenIdx = document.createElement("input");
+        hiddenIdx.type = "hidden";
+        hiddenIdx.name = `ColsEliminadasIndice[${count}]`;
+        hiddenIdx.value = indice;
+        container.appendChild(hiddenIdx);
+
+        const hiddenNombre = document.createElement("input");
+        hiddenNombre.type = "hidden";
+        hiddenNombre.name = `ColsEliminadasNombre[${count}]`;
+        hiddenNombre.value = nombre;
+        container.appendChild(hiddenNombre);
+    }
+
+
+    /* ----------------------------
+    REORDENAR INPUTS
+    CORREGIDO: nunca toca th-accion
+    ---------------------------- */
+
+    function reordenarInputs(){
+        // Solo encabezados reales
+        const encabezados = document.querySelectorAll("thead th:not(.th-accion)");
+
+        encabezados.forEach((th, i) => {
+            th.setAttribute("data-col-index", i);
+            const input = th.querySelector("input");
+            if(input) input.name = `Encabezados[${i}]`;
+            // onclick ya usa this, no necesita actualizarse
+        });
+
+        reordenarFilas();
+    }
+
+
+    /* ----------------------------
+    CAMBIOS SIN GUARDAR
+    ---------------------------- */
+
+    let cambiosSinGuardar = false;
+
+    document.addEventListener("input", () => {
+        cambiosSinGuardar = true;
+    });
+
+    function marcarCambios(){
+        cambiosSinGuardar = true;
+    }
+
+    window.addEventListener("beforeunload", function(e){
+        if(cambiosSinGuardar){
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    function autoResize(el){
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+    }
+
+    window.addEventListener("load", () => {
+        document.querySelectorAll("textarea").forEach(t => {
+            autoResize(t);
+            t.addEventListener("input", () => autoResize(t));
+            t.addEventListener("keyup", () => autoResize(t));
+            t.addEventListener("focus", () => autoResize(t));
+        });
+    });
+
+</script>

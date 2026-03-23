@@ -1,0 +1,40 @@
+﻿@page
+@model SistemaExcelInstitucional.Pages.Datos.SubirExcelModel
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Subir archivo Excel</h2>
+
+        <a asp-page="/Datos/ListaExcels" class="btn btn-outline-secondary">
+            Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="post" enctype="multipart/form-data">
+
+                <div class="mb-3">
+                    <label class="form-label">Seleccionar archivo</label>
+                    <input type="file" name="archivoExcel" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Subir archivo
+                </button>
+
+            </form>
+
+            @if (!string.IsNullOrEmpty(Model.Mensaje))
+            {
+                <div class="alert alert-info mt-3">
+                    @Model.Mensaje
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

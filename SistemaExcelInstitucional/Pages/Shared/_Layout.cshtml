@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema Institucional Excel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2c3e50;
+            /* Reducido para que no empuje tanto */
+            margin: 1.5rem 0 0.5rem 0;
+            text-align: center;
+        }
+
+        .user-section {
+            position: absolute; /* Cambiado de fixed a absolute para que no flote sobre el contenido al scrollear */
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+        }
+
+        .user-info {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .logout-link {
+            color: #dc3545;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .logout-link:hover {
+                text-decoration: underline;
+            }
+
+        .main-container {
+            /* Eliminamos el margin-top excesivo que causaba el hueco */
+            padding: 1rem 0;
+        }
+
+        footer {
+            background: #e9ecef;
+            color: #6c757d;
+            font-size: 0.9rem;
+            padding: 1rem 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div class="user-section">
+        @{
+            var usuario = Context.Session.GetString("Usuario");
+        }
+        @if (usuario != null)
+        {
+            <div class="user-info">
+                <span>👤 @usuario</span>
+                <a asp-page="/Login/Logout" class="logout-link">Cerrar sesión</a>
+            </div>
+        }
+    </div>
+
+    <div class="container flex-grow-1 d-flex flex-column">
+        <header>
+            <h1 class="header-title">Sistema Institucional Excel</h1>
+        </header>
+
+        <main role="main" class="main-container">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer>
+        <div class="container text-center">
+            &copy; 2026 - Sistema Institucional Excel
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
