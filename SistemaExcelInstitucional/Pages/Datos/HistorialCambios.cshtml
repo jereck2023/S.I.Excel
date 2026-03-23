@@ -1,5 +1,6 @@
 ﻿@page "{archivoId:int}"
 @model SistemaExcelInstitucional.Pages.Datos.HistorialCambiosModel
+@using System.Text.Json
 
 <div class="container mt-4">
     <h2 class="mb-3">Historial de cambios</h2>
@@ -39,18 +40,28 @@
                         @{
                             int detalleIndex = 0;
                         }
+
                         @foreach (var cambio in Model.Cambios)
                         {
                             bool esFilaEliminada = cambio.CampoModificado == "Fila eliminada";
                             bool esColumnaEliminada = cambio.CampoModificado != null &&
                             cambio.CampoModificado.EndsWith("(Columna eliminada)");
-                            string idDetalle = $"detalle-{detalleIndex}";
+                            
+                            //bool esEncabezado = cambio.Fila == null && !esFilaEliminada && !esColumnaEliminada;
+                            bool esEncabezado = cambio.DatoID == null && !esFilaEliminada && !esColumnaEliminada;
+
+                            string idDetalleFila = $"detalle-fila-{detalleIndex}";
+                            string idDetalleColumna = $"detalle-columna-{detalleIndex}";
 
                             <tr>
                                 <td>@cambio.Usuario</td>
 
                                 <td>
-                                    @if (esFilaEliminada || esColumnaEliminada)
+                                    @if (esEncabezado)
+                                    {
+                                        <span class="badge bg-info text-dark">Encabezado</span>
+                                    }
+                                    else if (esFilaEliminada || esColumnaEliminada)
                                     {
                                         <span style="color:gray; font-style:italic;">—</span>
                                     }
@@ -86,13 +97,22 @@
                                 <td style="color:red; font-weight:600;">
                                     @if (esColumnaEliminada)
                                     {
-                                        <small>@cambio.ValorAnterior</small>
+                                        <div>@cambio.ValorAnterior</div>
+
+                                        @if (!string.IsNullOrWhiteSpace((string?)cambio.ValorNuevo))
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger mt-2"
+                                                    onclick="toggleDetalle('@idDetalleColumna')">
+                                                Ver detalle
+                                            </button>
+                                        }
                                     }
                                     else if (esFilaEliminada)
                                     {
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-danger"
-                                                onclick="toggleDetalle('@idDetalle')">
+                                                onclick="toggleDetalle('@idDetalleFila')">
                                             Ver detalle
                                         </button>
                                     }
@@ -132,12 +152,12 @@
 
                             @if (esFilaEliminada)
                             {
-                                <tr id="@idDetalle" style="display:none; background-color:#fff8f8;">
+                                <tr id="@idDetalleFila" style="display:none; background-color:#fff8f8;">
                                     <td colspan="7" style="padding: 12px 20px;">
                                         <strong style="color:#c0392b;">Datos de la fila eliminada:</strong>
                                         <div style="margin-top:8px;">
                                             @{
-                                                var partes = ((string)cambio.ValorAnterior ?? "").Split(" | ");
+                                                var partes = ((string?)cambio.ValorAnterior ?? "").Split(" | ");
                                             }
                                             <table class="table table-sm table-bordered" style="max-width:700px; margin:0;">
                                                 <tbody>
@@ -156,6 +176,55 @@
                                                     }
                                                 </tbody>
                                             </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (esColumnaEliminada && !string.IsNullOrWhiteSpace((string?)cambio.ValorNuevo))
+                            {
+                                <tr id="@idDetalleColumna" style="display:none; background-color:#fffaf3;">
+                                    <td colspan="7" style="padding: 12px 20px;">
+                                        <strong style="color:#c0392b;">Valores eliminados de la columna:</strong>
+                                        <div style="margin-top:8px; max-height:280px; overflow-y:auto; border:1px solid #eee; background:#fff; padding:10px;">
+                                            @{
+                                                List<string> valoresColumna = new();
+
+                                                try
+                                                {
+                                                    valoresColumna = JsonSerializer.Deserialize<List<string>>((string?)cambio.ValorNuevo ?? "[]")
+                                                    ?? new List<string>();
+                                                }
+                                                catch
+                                                {
+                                                    valoresColumna = new List<string>();
+                                                }
+                                            }
+
+                                            @if (valoresColumna.Any())
+                                            {
+                                                <table class="table table-sm table-bordered mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="width:70px;">#</th>
+                                                            <th>Valor eliminado</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @for (int i = 0; i < valoresColumna.Count; i++)
+                                                        {
+                                                            <tr>
+                                                                <td>@(i + 1)</td>
+                                                                <td>@valoresColumna[i]</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">No hay detalle disponible.</span>
+                                            }
                                         </div>
                                     </td>
                                 </tr>

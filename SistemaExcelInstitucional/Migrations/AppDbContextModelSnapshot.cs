@@ -30,9 +30,15 @@ namespace SistemaExcelInstitucional.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ArchivoID"));
 
+                    b.Property<bool?>("EnEdicion")
+                        .HasColumnType("bit");
+
                     b.Property<string>("EncabezadosJSON")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FechaEdicion")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("FechaSubida")
                         .HasColumnType("datetime2");
@@ -40,6 +46,9 @@ namespace SistemaExcelInstitucional.Migrations
                     b.Property<string>("NombreArchivo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("UsuarioEditandoID")
+                        .HasColumnType("int");
 
                     b.Property<int>("UsuarioID")
                         .HasColumnType("int");
@@ -74,6 +83,9 @@ namespace SistemaExcelInstitucional.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DatoID"));
 
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ArchivoID")
                         .HasColumnType("int");
 
@@ -95,6 +107,71 @@ namespace SistemaExcelInstitucional.Migrations
                     b.ToTable("DatosExcel");
                 });
 
+            modelBuilder.Entity("SistemaExcelInstitucional.Models.HistorialCambios", b =>
+                {
+                    b.Property<int>("CambioID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CambioID"));
+
+                    b.Property<int>("ArchivoID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CampoModificado")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ColumnaIndice")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DatoID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCambio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UsuarioID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ValorAnterior")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ValorNuevo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CambioID");
+
+                    b.ToTable("HistorialCambios");
+                });
+
+            modelBuilder.Entity("SistemaExcelInstitucional.Models.PermisoArchivo", b =>
+                {
+                    b.Property<int>("PermisoID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PermisoID"));
+
+                    b.Property<int>("ArchivoID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AreaID")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PuedeDescargar")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PuedeEditar")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PuedeVer")
+                        .HasColumnType("bit");
+
+                    b.HasKey("PermisoID");
+
+                    b.ToTable("PermisosArchivo");
+                });
+
             modelBuilder.Entity("SistemaExcelInstitucional.Models.Usuario", b =>
                 {
                     b.Property<int>("UsuarioID")
@@ -108,6 +185,9 @@ namespace SistemaExcelInstitucional.Migrations
 
                     b.Property<int>("AreaID")
                         .HasColumnType("int");
+
+                    b.Property<bool>("PasswordChangeRequired")
+                        .HasColumnType("bit");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

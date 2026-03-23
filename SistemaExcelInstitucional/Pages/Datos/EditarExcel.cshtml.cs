@@ -147,14 +147,16 @@ namespace SistemaExcelInstitucional.Pages.Datos
                     .Where(d => d.ArchivoID == archivoId && d.Activo)
                     .ToList();
 
-                // Contar cuántas filas tenían algún valor en esa columna
-                int filasConDatos = 0;
+                // Guardar todos los valores eliminados no vacíos para auditoría
+                var valoresEliminados = new List<string>();
+
                 foreach (var fila in filasAfectadas)
                 {
                     var celdas = JsonSerializer.Deserialize<List<string>>(fila.ContenidoJSON) ?? new List<string>();
                     var valor = col.Indice < celdas.Count ? celdas[col.Indice] ?? "" : "";
+
                     if (!string.IsNullOrWhiteSpace(valor))
-                        filasConDatos++;
+                        valoresEliminados.Add(valor.Trim());
 
                     // Quitar la columna del JSON de cada fila
                     if (col.Indice < celdas.Count)
@@ -163,22 +165,67 @@ namespace SistemaExcelInstitucional.Pages.Datos
                     fila.ContenidoJSON = JsonSerializer.Serialize(celdas);
                 }
 
-                // UN solo registro en historial para toda la columna
+                int filasConDatos = valoresEliminados.Count;
+
+                // Tomar algunos ejemplos para mostrar en pantalla sin saturar
+                var ejemplos = valoresEliminados
+                    .Distinct()
+                    .Take(3)
+                    .ToList();
+
+                string resumen = $"{filasAfectadas.Count} fila(s) afectada(s), {filasConDatos} con datos";
+
+                if (ejemplos.Any())
+                {
+                    resumen += $" | {string.Join(", ", ejemplos)}...";
+                }
+
+                // Guardar el detalle completo como JSON en ValorNuevo
                 _context.HistorialCambios.Add(new HistorialCambios
                 {
-                    // DatoID = -1 no existe, usamos el primer DatoID del archivo como referencia
-                    // El campo CampoModificado lleva toda la info relevante
-                    DatoID = filasAfectadas.FirstOrDefault()?.DatoID ?? 0,
+                    ArchivoID = archivoId,
+                    DatoID = filasAfectadas.FirstOrDefault()?.DatoID,
                     UsuarioID = usuarioID,
                     CampoModificado = $"{col.Nombre} (Columna eliminada)",
                     ColumnaIndice = col.Indice,
-                    // ValorAnterior guarda el conteo como texto legible
-                    ValorAnterior = $"{filasAfectadas.Count} fila(s) afectada(s), {filasConDatos} con datos",
-                    ValorNuevo = "",
+                    ValorAnterior = resumen,
+                    ValorNuevo = JsonSerializer.Serialize(valoresEliminados),
                     FechaCambio = DateTime.Now
                 });
             }
 
+            //Encabezados en el historial
+
+            //int max = Math.Max(Encabezados.Count, encabezadosOriginales.Count);
+
+            bool hayColumnasEliminadas = ColsEliminadasIndice != null && ColsEliminadasIndice.Any();
+
+            if (!hayColumnasEliminadas)
+            {
+                int maxEncabezados = Math.Max(Encabezados.Count, encabezadosOriginales.Count);
+
+                for (int i = 0; i < maxEncabezados; i++)
+                {
+                    var anterior = i < encabezadosOriginales.Count ? (encabezadosOriginales[i] ?? "").Trim() : "";
+                    var nuevo = i < Encabezados.Count ? (Encabezados[i] ?? "").Trim() : "";
+
+                    if (anterior != nuevo)
+                    {
+                        _context.HistorialCambios.Add(new HistorialCambios
+                        {
+                            ArchivoID = archivoId,
+                            DatoID = null,
+                            UsuarioID = usuarioID,
+                            CampoModificado = $"Encabezado columna {i + 1}",
+                            ColumnaIndice = i,
+                            ValorAnterior = anterior,
+                            ValorNuevo = nuevo,
+                            FechaCambio = DateTime.Now
+                        });
+                    }
+                }
+            }
+            //
 
             // ----------------------------------------------------------------
             // PASO 2: Guardar encabezados nuevos
@@ -229,6 +276,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
                             {
                                 _context.HistorialCambios.Add(new HistorialCambios
                                 {
+                                    ArchivoID = archivoId,
                                     DatoID = dato.DatoID,
                                     UsuarioID = usuarioID,
                                     CampoModificado = Encabezados[c],
@@ -284,6 +332,7 @@ namespace SistemaExcelInstitucional.Pages.Datos
 
                 _context.HistorialCambios.Add(new HistorialCambios
                 {
+                    ArchivoID = archivoId,
                     DatoID = fila.DatoID,
                     UsuarioID = usuarioID,
                     CampoModificado = "Fila eliminada",

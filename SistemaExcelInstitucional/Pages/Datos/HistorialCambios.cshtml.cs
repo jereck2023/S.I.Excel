@@ -53,20 +53,51 @@ namespace SistemaExcelInstitucional.Pages.Datos
                 .ToDictionary(x => x.DatoID, x => x.NumeroFila);
 
             //Obtener Historial
+            //Cambios = (from h in _context.HistorialCambios
+            //           join u in _context.Usuarios on h.UsuarioID equals u.UsuarioID
+            //           join d in _context.DatosExcel on h.DatoID equals d.DatoID
+            //           where d.ArchivoID == archivoId
+            //           orderby h.FechaCambio descending
+            //           select new
+            //           {
+            //               h.CambioID,
+            //               //Usuario = u.UsuarioNombre,
+            //               Usuario = EsAdmin
+            //               ? u.UsuarioNombre + " (" + u.UsuarioLogin + ")"
+            //               : u.UsuarioNombre + " (" + _context.Areas
+            //              .FirstOrDefault(a => a.AreaID == u.AreaID).AreaNombre + ")", //Username + login en el historial admin
+            //               Fila = mapaFilas.ContainsKey(d.DatoID) ? mapaFilas[d.DatoID] : -1,
+            //               h.CampoModificado,
+            //               h.ValorAnterior,
+            //               h.ValorNuevo,
+            //               h.FechaCambio
+            //           }).ToList<dynamic>();
+
             Cambios = (from h in _context.HistorialCambios
                        join u in _context.Usuarios on h.UsuarioID equals u.UsuarioID
-                       join d in _context.DatosExcel on h.DatoID equals d.DatoID
-                       where d.ArchivoID == archivoId
+                       join d in _context.DatosExcel on h.DatoID equals d.DatoID into datosJoin
+                       from d in datosJoin.DefaultIfEmpty() // LEFT JOIN
+
+                           // 🔥 FILTRAMOS POR ARCHIVO DESDE HISTORIAL
+                       where h.ArchivoID == archivoId
+
                        orderby h.FechaCambio descending
                        select new
                        {
                            h.CambioID,
-                           //Usuario = u.UsuarioNombre,
+                           h.DatoID,
                            Usuario = EsAdmin
-                           ? u.UsuarioNombre + " (" + u.UsuarioLogin + ")"
-                           : u.UsuarioNombre + " (" + _context.Areas
-                          .FirstOrDefault(a => a.AreaID == u.AreaID).AreaNombre + ")", //Username + login en el historial admin
-                           Fila = mapaFilas.ContainsKey(d.DatoID) ? mapaFilas[d.DatoID] : -1,
+                               ? u.UsuarioNombre + " (" + u.UsuarioLogin + ")"
+                               : u.UsuarioNombre + " (" + _context.Areas
+                                   .FirstOrDefault(a => a.AreaID == u.AreaID).AreaNombre + ")",
+
+                           // 🔥 Manejo correcto de filas
+                           Fila = h.DatoID == null
+                               ? (int?)null
+                               : (mapaFilas.ContainsKey(h.DatoID.Value)
+                                   ? mapaFilas[h.DatoID.Value]
+                                   : -1),
+
                            h.CampoModificado,
                            h.ValorAnterior,
                            h.ValorNuevo,

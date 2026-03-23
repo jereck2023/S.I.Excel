@@ -13,7 +13,7 @@
     <input type="hidden" name="archivoId" value="@Model.ArchivoID" />
     <input type="hidden" name="pagina" value="@Model.PaginaActual" />
 
-    {{-- NUEVO: contenedor para registrar columnas eliminadas --}}
+    
     <div id="columnas-eliminadas-container"></div>
 
     <table class="table" style="width:100%;">
@@ -49,7 +49,6 @@
                     </th>
                 }
 
-                {{-- th de Accion sin input: nunca se envia como encabezado --}}
                 <th class="th-accion" style="width:120px; text-align:center;">Acción</th>
 
             </tr>
